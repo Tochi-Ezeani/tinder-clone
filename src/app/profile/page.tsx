@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { getCurrentUserProfile } from "@/lib/actions/profile";
+import Image from "next/image";
 
 export interface UserProfile {
   id: string;
@@ -35,7 +37,69 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  return ( 
+  useEffect(() => {
+    async function loadProfile() {
+      try {
+        const profileData = await getCurrentUserProfile();
+        console.log(profileData);
+
+        if (profileData) {
+          setProfile(profileData);
+        } else {
+          setError("Failed to load profile");
+        }
+      } catch (error) {
+        console.error("Error loading profile: ", error);
+        setError("Failed to load profile");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadProfile();
+  }, []);
+
+  function calculateAge(birthdate: string) {
+    const today = new Date();
+    const birthDate = new Date(birthdate);
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+
+    if (
+      monthDiff < 0 ||
+      (monthDiff === 0 && today.getDate() < birthDate.getDate())
+    ) {
+      age--;
+    }
+
+    return age;
+  }
+
+  if (error || !profile) {
+    return (
+      <div className="min-h-screen bg-linear-to-br from-pink-50 to-red-50 flex items-center justify-center dark:from-gray-900 dark:to-gray-800">
+        <div className="max-w-md text-center p-8 mx-auto">
+          <div className="size-24 rounded-full bg-linear-to-r from-red-500 to-pink-500 flex items-center justify-center mx-auto mb-6">
+            <span className="text-4xl">❌</span>
+          </div>
+          <h2 className="font-bold text-2xl text-gray-900 dark:text-white mb-4">
+            Profile not found
+          </h2>
+          <p className="text-gray-600 dark:text-gray-400 mb-6">
+            {error || "Unable to load your profile. Please try again."}
+          </p>
+          <button
+            onClick={() => window.location.reload()}
+            className="rounded-full bg-linear-to-r from-pink-500 to-red-500 font-semibold text-white transition-all duration-200 hover:from-pink-600 hover:to-red-600 px-6 py-3"
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
     <div className="min-h-screen bg-linear-to-br from-pink-50 to-red-50 dark:from-gray-900 dark:to-gray-800">
       <div className="container px-4 py-8 mx-auto">
         <header className="text-center mb-8">
@@ -50,12 +114,36 @@ export default function ProfilePage() {
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
             <div className="lg:col-span-2">
               <div className="rounded-2xl shadow-lg bg-white dark:bg-gray-800 p-8">
-
+                <div className="flex space-x-6 items-center mb-8">
+                  <div className="relative">
+                    <div className="size-24 rounded-full overflow-hidden">
+                      <Image
+                        src={profile.avatar_url || "/default-avatar.png"}
+                        alt={profile.full_name || ""}
+                        className="w-full h-full object-cover"
+                        width={1600}
+                        height={1600}
+                      />
+                    </div>
+                  </div>
+                  <div className="flex-1">
+                    <h2 className="font-bold text-2xl text-gray-900 dark:text-white mb-1">
+                      {profile.full_name}, {calculateAge(profile.birthdate)}
+                    </h2>
+                    <p className="text-gray-600 dark:text-gray-400 mb-2">
+                      @{profile.username}
+                    </p>
+                    <p className="text-sm text-gray-500">
+                      Member since{" "}
+                      {new Date(profile.created_at).toLocaleDateString()}
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
     </div>
-  )
+  );
 }
