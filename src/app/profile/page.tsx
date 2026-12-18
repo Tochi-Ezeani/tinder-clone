@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { getCurrentUserProfile } from "@/lib/actions/profile";
 import Image from "next/image";
+import Link from "next/link";
 
 export interface UserProfile {
   id: string;
@@ -137,6 +138,125 @@ export default function ProfilePage() {
                       Member since{" "}
                       {new Date(profile.created_at).toLocaleDateString()}
                     </p>
+                  </div>
+                </div>
+                <div className="space-y-6">
+                  <div>
+                    <h3 className="font-semibold text-lg text-gray-900 dark:text-white mb-3">
+                      About Me
+                    </h3>
+                    <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+                      {profile.bio || "No bio added yet."}
+                    </p>
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-lg text-gray-900 dark:text-white mb-3">
+                      Basic Information
+                    </h3>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1">
+                          Gender
+                        </label>
+                        <p className="text-gray-900 capitalize dark:text-white">
+                          {profile.gender}
+                        </p>
+                      </div>
+                      <div>
+                        <label className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1">
+                          Birthday
+                        </label>
+                        <p className="text-gray-900 dark:text-white">
+                          {new Date(profile.birthdate).toLocaleDateString()}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-lg text-gray-900 dark:text-white mb-3">
+                      Dating Preferences
+                    </h3>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block font-medium text-sm text-gray-700 dark:text-gray-300 mb-1">
+                          Age Range
+                        </label>
+                        <p className="text-gray-900 dark:text-white">
+                          {profile.preferences.age_range.min} -{" "}
+                          {profile.preferences.age_range.max} years
+                        </p>
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                          Distance
+                        </label>
+                        <p className="text-gray-900 dark:text-white">
+                          Up to {profile.preferences.distance} km
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="space-y-6">
+              <div className="rounded-2xl shadow-lg bg-white dark:bg-gray-800 p-6">
+                <h3 className="font-semibold text-lg text-gray-900 dark:text-white mb-4">
+                  Quick Actions
+                </h3>
+                <div className="space-y-3">
+                  <Link
+                    href="/profile/edit"
+                    className="rounded-lg flex justify-between items-center transition-colors duration-200 hover:bg-gray-50 dark:hover:bg-gray-700 p-3"
+                  >
+                    <div className="flex space-x-3 items-center">
+                      <div className="size-8 rounded-full bg-blue-500 flex justify-center items-center">
+                        <svg
+                          className="size-4 text-white"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                          />
+                        </svg>
+                      </div>
+                      <span className="text-gray-900 dark:text-white">
+                        Edit Profile
+                      </span>
+                    </div>
+                    <svg
+                      className="size-5 text-gray-400"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M9 5l7 7-7 7"
+                      />
+                    </svg>
+                  </Link>
+                </div>
+              </div>
+              <div className="rounded-2xl shadow-lg bg-white dark:bg-gray-800 p-6">
+                <h3 className="font-semibold text-lg text-gray-900 dark:text-white mb-4">
+                  Account
+                </h3>
+                <div className="space-y-3">
+                  <div className="rounded-lg flex justify-between items-center bg-gray-50 dark:bg-gray-700 p-3">
+                    <span className="text-gray-900 dark:text-white">
+                      Username
+                    </span>
+                    <span className="text-gray-500 dark:text-gray-400">
+                      @{profile.username}
+                    </span>
                   </div>
                 </div>
               </div>
